@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>د ښوونځي معیاري څلور ځوابه ازموینه</title>
+  <meta name="theme-color" content="#0b1f44" />
+  <link rel="manifest" href="/manifest.json" />
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --primary: #0f62fe;
+      --primary-dark: #0043ce;
+      --navy: #0b1f44;
+      --text: #161616;
+      --muted: #525252;
+      --border: #d8e0ec;
+      --soft: #eef4ff;
+      --ok: #198038;
+      --ok-bg: #defbe6;
+      --err: #da1e28;
+      --err-bg: #fff1f1;
+      --warn: #9a6b00;
+      --warn-bg: #fff8e1;
+      --locked: #e6ebf2;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--primary-dark));
+      color: #fff;
+      padding: 14px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .hud {
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 11px;
+      border-radius: 20px;
+    }
+
+    .container {
+      max-width: 940px;
+      margin: 14px auto;
+      padding: 0 12px 40px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input, select {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+    }
+
+    .btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .btn-pay {
+      background: #b28600;
+    }
+
+    .secure-zone {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 12px;
+      background: #edf2ff;
+      color: var(--primary-dark);
+      font-weight: bold;
+    }
+
+    .badge.timer {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .badge.timer.danger {
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    .question {
+      font-size: 1.04rem;
+      font-weight: bold;
+      margin: 8px 0 12px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 9px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.93rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .option-btn:disabled {
+      background: var(--locked);
+      color: #6f6f6f;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .status.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-right: 4px solid var(--ok);
+    }
+
+    .status.err {
+      background: var(--err-bg);
+      color: var(--err);
+      border-right: 4px solid var(--err);
+    }
+
+    .reveal-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--ok-bg);
+      border-right: 4px solid var(--ok);
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background: #eef2f7;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>د ښوونځي معیاري څلور ځوابه ازموینه (آنلاین خوندي نسخه)</h1>
+    <div class="hud">
+      <span class="pill">موجودي: <strong id="balanceLabel">50</strong> افغانۍ</span>
+      <span class="pill">وخت: <strong>10</strong> ثانیې</span>
+      <span class="pill">د سم ځواب یوځلي لیدل: <strong>5</strong> افغانۍ</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="row">
+        <input id="playerIdInput" type="text" value="زده‌کوونکی ۱" placeholder="د ګډونوال نوم" style="flex: 1 1 180px;" />
+        <select id="gradeSelect"></select>
+        <select id="subjectSelect"></select>
+        <button id="nextBtn" class="btn" type="button">بې ترتیبه سوال ښکاره کړئ (۱۰ ثانیې)</button>
+      </div>
+    </section>
+
+    <section id="stage" class="panel secure-zone">
+      سوال پټ دی. پورته تڼۍ کېکاږئ تر څو یو بې ترتیبه سوال ښکاره او ۱۰ ثانیې پیل شي.
+    </section>
+
+    <section class="panel">
+      <div style="font-weight:bold;margin-bottom:8px;">د ګډونوالو راپور او جایزې</div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>مقام</th>
+              <th>نوم</th>
+              <th>ټول</th>
+              <th>سم</th>
+              <th>غلط / وخت تېر</th>
+              <th>سرغړونې</th>
+              <th>مصرف</th>
+              <th>نمرې</th>
+              <th>جایزه</th>
+            </tr>
+          </thead>
+          <tbody id="boardBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUBJECTS = [
+      "ټول مضامین",
+      "پښتو",
+      "دري",
+      "ریاضي",
+      "ساینس",
+      "فزیک",
+      "کیمیا",
+      "بیولوژي",
+      "تاریخ",
+      "جغرافیه",
+      "اسلامي تعلیمات",
+      "انګلیسي",
+      "کمپیوټر"
+    ];
+
+    const gradeSelect = document.getElementById("gradeSelect");
+    const subjectSelect = document.getElementById("subjectSelect");
+    const playerIdInput = document.getElementById("playerIdInput");
+    const balanceLabel = document.getElementById("balanceLabel");
+    const stage = document.getElementById("stage");
+    const boardBody = document.getElementById("boardBody");
+
+    for (let g = 0; g <= 12; g++) {
+      const opt = document.createElement("option");
+      opt.value = String(g);
+      opt.textContent = g === 0 ? "ټول ټولګي" : `${g} ټولګی`;
+      gradeSelect.appendChild(opt);
+    }
+
+    SUBJECTS.forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = s;
+      subjectSelect.appendChild(opt);
+    });
+
+    ["copy", "cut", "paste", "contextmenu", "dragstart"].forEach((ev) => {
+      stage.addEventListener(ev, (e) => e.preventDefault());
+    });
+
+    let activeQuestion = null;
+    let lastAnsweredId = null;
+    let peekUsed = false;
+    let timerId = null;
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    async function apiPost(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      return { ok: res.ok, data: await res.json() };
+    }
+
+    async function refreshBoard() {
+      const res = await fetch("/api/leaderboard");
+      const rows = await res.json();
+      boardBody.innerHTML = "";
+      rows.forEach((r) => {
+        const tr = document.createElement("tr");
+        [r.rank, r.name, r.total, r.correct, r.failed, r.violations, r.spent, r.score, r.prize].forEach((val) => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        boardBody.appendChild(tr);
+      });
+    }
+
+    async function reportViolation() {
+      if (!activeQuestion) return;
+      activeQuestion = null;
+      stopTimer();
+      await apiPost("/api/violation", { playerId: playerIdInput.value.trim() });
+      stage.innerHTML = `<div class="status err">د ټب یا سکرین پرېښودو له امله سوال بلاک شو او سرغړونه ثبت شوه.</div>`;
+      refreshBoard();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) reportViolation();
+    });
+    window.addEventListener("blur", reportViolation);
+
+    document.getElementById("nextBtn").onclick = async () => {
+      stopTimer();
+      const playerId = playerIdInput.value.trim();
+      if (!playerId) return;
+
+      const { data } = await apiPost("/api/question/next", {
+        playerId,
+        grade: Number(gradeSelect.value),
+        subject: subjectSelect.value
+      });
+
+      if (data.error || data.done) {
+        stage.textContent = data.error || data.message;
+        return;
+      }
+
+      activeQuestion = data;
+      lastAnsweredId = null;
+      peekUsed = false;
+      renderActiveQuestion();
+    };
+
+    function renderActiveQuestion() {
+      stage.innerHTML = "";
+      const badges = document.createElement("div");
+      badges.className = "badges";
+      badges.innerHTML = `<span class="badge">${activeQuestion.grade} ټولګی</span><span class="badge">${activeQuestion.subject}</span><span id="liveTimer" class="badge timer">پاتې وخت: 10.0 ثانیې</span>`;
+
+      const qEl = document.createElement("div");
+      qEl.className = "question";
+      qEl.textContent = activeQuestion.q;
+
+      const grid = document.createElement("div");
+      grid.className = "options-grid";
+      activeQuestion.options.forEach((opt, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "option-btn";
+        b.textContent = `${idx + 1}. ${opt}`;
