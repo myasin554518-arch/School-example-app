@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>د اډمین کنټرول پینل</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: #f3f6fb; color: #161616; padding: 14px; }
+    .card {
+      max-width: 680px;
+      margin: 0 auto 14px;
+      background: #fff;
+      border: 1px solid #d8e0ec;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    h2 { margin: 0 0 10px; font-size: 1rem; color: #0b1f44; }
+    input, select, button {
+      width: 100%;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.92rem;
+    }
+    button {
+      background: #0f62fe;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .msg { font-size: 0.88rem; margin-top: 6px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>د اډمین پټه کیلي (ADMIN_KEY)</h2>
+    <input id="adminKey" type="password" placeholder="خپله ADMIN_KEY ولیکئ..." />
+  </div>
+
+  <div class="card">
+    <h2>د ګډونوال موجودي زیاتول یا کمول (افغانۍ)</h2>
+    <input id="playerId" type="text" placeholder="د ګډونوال نوم" />
+    <input id="delta" type="number" placeholder="اندازه (مثلاً 50 یا -10)" />
+    <button id="balanceBtn" type="button">موجودي ثبت کړئ</button>
+    <div id="balanceMsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>نوی څلور ځوابه سوال زیاتول</h2>
+    <select id="grade"></select>
+    <select id="subject">
+      <option>پښتو</option>
+      <option>دري</option>
+      <option>ریاضي</option>
+      <option>ساینس</option>
+      <option>فزیک</option>
+      <option>کیمیا</option>
+      <option>بیولوژي</option>
+      <option>تاریخ</option>
+      <option>جغرافیه</option>
+      <option>اسلامي تعلیمات</option>
+      <option>انګلیسي</option>
+      <option>کمپیوټر</option>
+    </select>
+    <input id="qText" type="text" placeholder="د سوال متن..." />
+    <input id="opt0" type="text" placeholder="انتخاب ۱" />
+    <input id="opt1" type="text" placeholder="انتخاب ۲" />
+    <input id="opt2" type="text" placeholder="انتخاب ۳" />
+    <input id="opt3" type="text" placeholder="انتخاب ۴" />
+    <select id="correctIndex">
+      <option value="0">سم انتخاب: ۱</option>
+      <option value="1">سم انتخاب: ۲</option>
+      <option value="2">سم انتخاب: ۳</option>
+      <option value="3">سم انتخاب: ۴</option>
+    </select>
+    <button id="addQBtn" type="button">سوال خوندي کړئ</button>
+    <div id="qMsg" class="msg"></div>
+  </div>
+
+  <script>
+    const gradeSel = document.getElementById("grade");
+    for (let g = 1; g <= 12; g++) {
+      const o = document.createElement("option");
+      o.value = String(g);
+      o.textContent = `${g} ټولګی`;
+      gradeSel.appendChild(o);
+    }
+
+    async function postAdmin(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-key": document.getElementById("adminKey").value.trim()
+        },
+        body: JSON.stringify(body)
+      });
+      return { ok: res.ok, data: await res.json() };
+    }
+
+    document.getElementById("balanceBtn").onclick = async () => {
+      const msg = document.getElementById("balanceMsg");
+      const { ok, data } = await postAdmin("/api/admin/balance", {
+        playerId: document.getElementById("playerId").value.trim(),
+        delta: Number(document.getElementById("delta").value)
+      });
+      msg.textContent = ok
+        ? `نوې موجودي (${data.playerId}): ${data.balance} افغانۍ`
+        : data.error || "تېروتنه وشوه.";
+    };
+
+    document.getElementById("addQBtn").onclick = async () => {
+      const msg = document.getElementById("qMsg");
+      const { ok, data } = await postAdmin("/api/admin/question", {
+        grade: Number(gradeSel.value),
+        subject: document.getElementById("subject").value,
+        q: document.getElementById("qText").value.trim(),
+        options: [
+          document.getElementById("opt0").value.trim(),
+          document.getElementById("opt1").value.trim(),
+          document.getElementById("opt2").value.trim(),
+          document.getElementById("opt3").value.trim()
+        ],
+        correctIndex: Number(document.getElementById("correctIndex").value)
+      });
+      msg.textContent = ok
+        ? "نوی سوال په بریالیتوب سره خوندي شو."
+        : data.error || "تېروتنه وشوه.";
+    };
+  </script>
+</body>
+</html>
